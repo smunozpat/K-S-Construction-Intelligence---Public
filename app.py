@@ -8,7 +8,7 @@ from quote_review import review_estimate, review_to_markdown
 st.set_page_config(page_title="K&S Estimate Generator", layout="wide")
 st.title("K&S Construction Estimate Generator — Public Demo")
 st.write(
-    "Upload a structured job CSV and a material price CSV to generate a traceable estimate and guardrailed quote review. "
+    "Upload a structured job CSV and a material price CSV to generate a line-item construction estimate and check its pricing and scope. "
     "The public demo uses synthetic rows only; private client records and actual job-cost dollars are not published."
 )
 
@@ -40,15 +40,15 @@ if job_file and price_file:
     st.subheader("Estimate Summary")
     st.dataframe(summary, use_container_width=True)
 
-    st.subheader("Quote Review Assistant")
+    st.subheader("Estimate Quality Checks")
     st.metric("Review status", review["review_status"])
     st.write(review["client_ready_note"])
 
     col1, col2, col3 = st.columns(3)
     col1.metric("Review-required lines", review["review_required_line_count"])
-    col2.metric("Recommended quote", f"${review['recommended_customer_quote']:,.2f}")
+    col2.metric("Draft bid", f"${review['recommended_customer_quote']:,.2f}")
     if review["expected_margin_pct"] is not None:
-        col3.metric("Expected margin", f"{review['expected_margin_pct']:.2%}")
+        col3.metric("Margin before overhead", f"{review['expected_margin_pct']:.2%}")
     else:
         col3.metric("Expected margin", "Not available")
 
@@ -78,4 +78,4 @@ if job_file and price_file:
         "text/markdown",
     )
 else:
-    st.info("Upload both CSV files to run the estimator and quote review assistant.")
+    st.info("Upload both CSV files to run the estimator and estimate quality checks.")
