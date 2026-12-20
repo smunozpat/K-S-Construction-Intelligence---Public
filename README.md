@@ -101,3 +101,43 @@ streamlit run app.py
 ## Public data policy
 
 All included project quantities, prices, job histories and sample financial totals are synthetic. No private client names, addresses, contact details, invoices, contracts or actual job-cost records are included. Historical comparison percentages above are summarized from previously documented private source analysis, not derived from the synthetic examples.
+
+## Machine-learning job cost forecast
+
+A separate forecasting page estimates **actual direct cost** before a bid is submitted. Unlike the deterministic estimate quality checks, this module fits a supervised Ridge regression model to completed-job records. It learns the ratio of actual direct cost to the original estimate using bid-time material cost, estimated labor hours, labor rate, scope and complexity.
+
+```bash
+pip install -r requirements.txt
+python cost_forecast.py
+python -m unittest discover -s tests -p "test_cost_forecast.py" -v
+streamlit run app.py
+```
+
+Select **Job Cost Forecast** in Streamlit's sidebar. The page works immediately with the simulated data, accepts a private local completed-job CSV, displays holdout errors and predictions, and lets you enter a new job's assumptions.
+
+| Simulation check | Result |
+|---|---:|
+| Earlier completed jobs used for training | 138 |
+| Later bids held out for evaluation | 36 |
+| Earlier bids unfinished at evaluation cutoff (excluded) | 6 |
+| Manual estimate mean absolute error | $1,134.99 |
+| Regression mean absolute error | $293.74 |
+
+These figures are **synthetic demonstration results**, not measured accuracy at K&S. The simulated data deliberately contains cost-overrun patterns a model can learn. Do not treat this as proof of real-world savings or use it for automatic bid approval.
+
+### Data contract
+
+Use `synthetic_job_history.csv` as the column template. Preserve the **original** bid-time estimate, scope and complexity (standard/complex), plus the actual direct cost and completion date recorded after completion. Include one row per job, with unique anonymized job IDs. Supported scopes: basement_finish, flooring, drywall, painting and deck. Direct cost currently models materials and labor only. No customer identifiers are necessary.
+
+The model uses only pre-bid features, excludes jobs whose actual outcomes were unavailable at the training cutoff, and evaluates against a manual-estimate baseline on a chronological holdout. It does not fit on the holdout. Forty records is only a minimum for running the demo, not evidence of sufficient training data. Real use requires representative historical records, an independent future validation period, review of error by project type, and monitoring for changes in labor or material pricing.
+
+- `cost_forecast.py`: feature validation, data generation, regression pipeline, chronological evaluation and CLI.
+- `pages/1_Job_Cost_Forecast.py`: interactive forecast and error analysis.
+- `synthetic_job_history.csv`: reproducible 180-job simulated dataset.
+- `tests/test_cost_forecast.py`: input, data leakage and forecast tests.
+
+For local private data, run `python cost_forecast.py --history /path/to/private_history.csv --job /path/to/new_job.csv`. Keep both files and generated outputs outside the public repository.
+
+### Learn the implementation
+
+Start with `direct_cost()` and `validate_features()`; then trace `demo_history()`, `train_and_evaluate()` and `forecast()`. Reproduce the manual cost formula with Python, inspect the CSV with pandas, explain why actual costs cannot be used as model inputs, compare errors on the holdout and modify the model only after understanding the baseline. This is a small supervised-learning project, not a generative AI chatbot.
