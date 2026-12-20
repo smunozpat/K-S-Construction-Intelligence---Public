@@ -61,12 +61,11 @@ def validate_estimate_columns(df: pd.DataFrame) -> None:
 
 
 def review_estimate(lines: pd.DataFrame, target_margin_pct: float = 0.25) -> dict[str, Any]:
-    """Return a guardrailed quote review for a construction estimate.
+    """Check required quantities, pricing and scope for a construction estimate.
 
-    This is a deterministic review layer intended to imitate the controls an
-    AI assistant should respect before producing a client-facing quote: it only
-    uses provided estimate fields, flags missing inputs, and separates verified
-    calculations from review notes. Public demo rows are synthetic.
+    These rule-based checks use the provided estimate fields to flag missing
+    inputs and distinguish calculated values from items requiring estimator
+    review. Public demo rows are synthetic.
     """
     validate_estimate_columns(lines)
     df = lines.copy()
@@ -215,7 +214,7 @@ def build_client_ready_note(status: str, blockers: list[dict[str, Any]], warning
 
 def review_to_markdown(review: dict[str, Any]) -> str:
     lines = [
-        "# K&S AI Quote Review Assistant Output",
+        "# K&S Construction Estimate Quality Report",
         "",
         f"**Review status:** {review['review_status']}",
         f"**Job ID:** {review.get('job_id')}",
@@ -227,8 +226,8 @@ def review_to_markdown(review: dict[str, Any]) -> str:
         f"- Priced line count: {review['priced_line_count']}",
         f"- Review-required lines: {review['review_required_line_count']}",
         f"- Estimated cost before markup: ${review['estimated_cost_before_markup']:,.2f}",
-        f"- Recommended customer quote: ${review['recommended_customer_quote']:,.2f}",
-        f"- Expected margin: {review['expected_margin_pct']:.2%}" if review.get("expected_margin_pct") is not None else "- Expected margin: not available",
+        f"- Draft bid: ${review['recommended_customer_quote']:,.2f}",
+        f"- Margin before overhead: {review['expected_margin_pct']:.2%}" if review.get("expected_margin_pct") is not None else "- Expected margin: not available",
         "",
         "## Client-ready control note",
         review["client_ready_note"],
