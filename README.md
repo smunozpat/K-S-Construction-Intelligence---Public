@@ -1,110 +1,103 @@
-# K&S Construction Intelligence & Estimating System
+# K&S Construction | Estimating & Job Cost Analysis
 
-Public, privacy-safe portfolio version of a construction estimating, quote-review, and KPI reporting workflow. The project demonstrates how messy construction records can be converted into structured, auditable analysis for supplier comparison, benchmark price variance, payment-structure tracking, change-scope tracking, reconciliation controls, profitability/ROI metric governance, and human-review quote controls.
+Construction estimating and job-cost analysis software based on residential remodeling workflows at K&S Construction. This public version demonstrates quantity takeoffs, material pricing, labor estimating, bid preparation, estimate quality checks and historical cost analysis using synthetic data.
 
-## Public data privacy
+## Construction workflows
 
-This repository does **not** include raw source images, invoices, contracts, addresses, phone numbers, emails, client names, exact job totals, or actual K&S job-cost dollar records. Public CSV and JSON files are synthetic demo rows used only to show that the code runs. Business findings are reported as percentages, KPI categories, formulas, and validation logic rather than private source records.
+| Workflow | Inputs | Outputs |
+|---|---|---|
+| Quantity takeoff & estimating | Scope, material quantities, units, waste allowance | Priced line items and material requirements |
+| Labor estimating | Labor hours per unit and hourly rate | Estimated labor hours and cost |
+| Bid pricing | Direct costs, overhead allowance and target margin | Draft bid amount for estimator review |
+| Estimate quality checks | Priced lines and scope information | Missing inputs, duplicate lines and scope warnings |
+| Job cost analysis | Estimated cost, actual cost and final revenue | Cost variance, gross margin and change-order share |
 
-## Source-backed KPI findings, reported safely
+## Example: basement finishing estimate
 
-| KPI family | Public-safe finding | Business use |
-|---|---:|---|
-| Supplier quote savings | 21.9% quoted material savings on a supplier estimate | Procurement / vendor-cost analysis |
-| Supplier comparison | Comparable supplier quote was approximately 2.3% lower than another supplier total | Vendor comparison |
-| Benchmark price variance | Strongest matched line items were approximately 52.1% below a local benchmark midpoint | Market price-positioning analysis |
-| Additional-item share | Itemized additional/change-scope items represented approximately 9.5% of a matching invoice total | Add-on scope tracking |
-| Payment structure | Source records included staged payment models, including equal-stage and 50% / 25% / 25% structures | Cash-flow and payment-stage modeling |
-| Reconciliation controls | Checkable source totals were routed through validation logic | Data-quality and auditability |
+The sample project includes drywall, insulation, luxury vinyl plank flooring, baseboard trim and painting.
 
-## AI quote review assistant MVP
+| Work item | Measured quantity |
+|---|---:|
+| Drywall | 850 sq ft |
+| Insulation | 600 sq ft |
+| Vinyl plank flooring | 475 sq ft |
+| Baseboard | 120 linear ft |
+| Wall painting | 850 sq ft |
 
-The project now includes a guardrailed quote-review assistant layer in `quote_review.py` and the Streamlit app. The assistant is intentionally conservative: it only uses structured estimate fields, flags missing inputs, separates blockers from warnings, and outputs a human-review note before any customer-facing quote is used.
+At the sample's $35 hourly labor rate, 12% overhead allowance and 25% target margin, the checked-in estimate summary reports approximately:
 
-The assistant checks for:
+| Estimate component | Synthetic amount |
+|---|---:|
+| Materials | $3,132 |
+| Labor | 75.73 hours / $2,650 |
+| Direct cost | $5,783 |
+| Draft bid | $8,635 |
 
-- Missing material-price assumptions
-- Missing or invalid quantities
-- Possible missing scope items by project type
-- Possible duplicate line items
-- Target-margin warnings
-- Client-ready status for human review
-- Markdown output for review documentation
+See [sample estimate](sample_estimate.csv) and [estimate summary](sample_estimate_summary.csv) for the line-level breakdown. These figures are illustrative, not actual client prices.
 
-This is the AI-engineering bridge in the project: it shows workflow design, structured inputs, validation, guardrails, evaluation cases, and human-in-the-loop controls instead of presenting an unverified chatbot as a finished estimator.
-
-## Profitability, ROI, and business KPI model
-
-The workflow defines calculation logic and required inputs for gross margin, net margin, ROI, quote-time reduction, CAC, CLV, retention, NPS, operating cash flow, sales conversion, and revenue per employee.
-
-The key analyst control is that each KPI is only presented as a final business metric when the source row contains the required inputs. This mirrors real BI/reporting practice: supplier and benchmark metrics can be reported from quote evidence, while profitability and customer-performance metrics require revenue, actual cost, overhead, customer, quote-outcome, payment, and employee-hour fields.
-
-## What this project proves
-
-- Real-world data extraction and cleaning from messy construction records
-- KPI definition and metric-governance discipline
-- Supplier quote comparison and procurement analysis
-- Benchmark price-positioning analysis
-- Quote/payment structure modeling
-- Guardrailed quote-review assistant logic
-- Evaluation cases for expected assistant behavior
-- Gross-margin, net-margin, ROI, and operating-KPI input validation
-- Privacy-conscious portfolio publishing using synthetic public demo files
-- Reproducible Python workflow suitable for junior data, operations, procurement, estimating, reporting, QA/business analyst, and AI-adjacent workflow roles
-
-## Pipeline
+## Estimating method
 
 ```text
-source records -> extracted fields -> standardized project/line-item tables -> estimate generation -> quote review assistant -> KPI calculations -> validation flags -> dashboard/review outputs
+Material quantity = measured quantity × (1 + waste allowance)
+Material cost = material quantity × unit price
+Labor hours = measured quantity × labor hours per unit
+Labor cost = labor hours × hourly labor rate
+Direct cost = material cost + labor cost
+Draft bid = direct cost × (1 + overhead rate) / (1 - target margin)
 ```
 
-## Quick start
+The bid is a draft estimate, not an approved contract. The target margin is calculated after the modeled overhead allowance; it does not establish realized net profit. Confirm site measurements, specifications, supplier quotes, exclusions, applicable taxes and fees, and contract terms before issuing an estimate.
+
+## Estimate quality checks
+
+The rule-based checks in `quote_review.py` identify missing prices or quantities, potentially duplicated line items, typical scope items that may be absent, and margin warnings. A construction estimator must determine whether an exclusion or duplicate is intentional. The code does not use a language model and does not approve customer contracts.
+
+## Historical construction-record analysis
+
+The following findings were previously documented from K&S construction records. They describe particular quote and invoice comparisons, not verified savings across all jobs or realized company-wide financial performance.
+
+| Analysis | Documented finding |
+|---|---:|
+| Supplier quote discount | 21.9% on one material estimate |
+| Comparable supplier quote | Approximately 2.3% lower than the alternative supplier |
+| Selected matched line items vs. local benchmark midpoint | Approximately 52.1% below benchmark |
+| Additional/change-scope items as a share of one matching invoice | Approximately 9.5% |
+| Payment schedules | Equal-stage and 50% / 25% / 25% structures |
+
+These comparisons are historical; they are not current supplier prices. Confirm comparable materials, quantities, delivery terms and pricing dates before a procurement decision.
+
+## Repository files
+
+| File | Purpose |
+|---|---|
+| `estimate.py` | Generate material, labor and bid estimates |
+| `quote_review.py` | Check estimates for missing inputs and scope issues |
+| `evaluate.py` | Analyze estimated vs. actual job costs |
+| `eval_quote_review.py` | Run sample quality-check cases |
+| `app.py` | Interactive construction estimating interface |
+| `sample_job_request.csv` | Example scope and measured quantities |
+| `sample_material_prices.csv` | Example unit costs, waste and labor assumptions |
+| `sample_historical_jobs.csv` | Example completed-job cost records |
+
+## Run locally
 
 ```bash
 python -m venv .venv
-
-# Windows
-.venv\Scripts\activate
-
-# Mac/Linux
-source .venv/bin/activate
-
+# Windows: .venv\Scripts\activate
+# macOS/Linux: source .venv/bin/activate
 pip install -r requirements.txt
-python estimate.py --job sample_job_request.csv --prices sample_material_prices.csv --output sample_estimate.csv
-python quote_review.py --estimate sample_estimate.csv --output-json quote_review_output.json --output-md quote_review_output.md
-python evaluate.py --history sample_historical_jobs.csv --output sample_evaluation.json
-python eval_quote_review.py --cases sample_quote_review_cases.json --prices sample_material_prices.csv --output quote_review_eval_results.json
+python estimate.py --job sample_job_request.csv --prices sample_material_prices.csv --output estimate.csv
+python evaluate.py --history sample_historical_jobs.csv --output evaluation.json
 ```
 
-Optional UI:
+To run the estimate quality checks and test cases:
 
 ```bash
+python quote_review.py --estimate estimate.csv --output-json quote_review_output.json --output-md quote_review_output.md
+python eval_quote_review.py --cases sample_quote_review_cases.json --prices sample_material_prices.csv --output quote_review_eval_results.json
 streamlit run app.py
 ```
 
-## Main metrics
+## Public data policy
 
-- Supplier quote savings: `(subtotal - quoted_total) / subtotal`
-- Supplier price variance: `(higher_supplier_total - lower_supplier_total) / higher_supplier_total`
-- Benchmark price variance: `(benchmark_midpoint - source_price) / benchmark_midpoint`
-- Additional-item share: `additional_item_total / invoice_total`
-- Gross margin: `(final_revenue - actual_direct_cost) / final_revenue`
-- Net margin: `(final_revenue - direct_costs - overhead) / final_revenue`
-- ROI: `(verified_benefit - system_cost) / system_cost`
-- Quote-time reduction: `(manual_quote_time - system_quote_time) / manual_quote_time`
-- Sales conversion rate: `accepted_quotes / decided_quotes`
-- Revenue per employee: `revenue / average_employee_count`
-- Reconciliation status: checks whether source totals match computed totals
-
-## Recommended resume bullet
-
-Built a privacy-safe Python/SQL construction intelligence workflow from a private K&S Construction source batch, adding estimate generation, KPI reporting, supplier savings analysis, benchmark price variance, quote-review guardrails, evaluation cases, and profitability/ROI metric governance; identified 21.9% quoted material savings, a comparable supplier quote priced ~2.3% lower, and strongest matched line items priced ~52.1% below benchmark midpoint.
-
-## Validation notes
-
-- Uses synthetic public demo files so raw business records remain private.
-- Uses structured source records and manually verified extracted figures first for reliability.
-- Uses input validation before reporting profitability, ROI, customer, cash-flow, and employee-productivity KPIs.
-- Quote-review assistant outputs are decision-support outputs for human review before client use.
-- Generated estimates are not final customer quotes until scope, measurements, market prices, and customer terms are confirmed.
-- Supplier and benchmark comparisons should be timestamped so market pricing can be refreshed.
+All included project quantities, prices, job histories and sample financial totals are synthetic. No private client names, addresses, contact details, invoices, contracts or actual job-cost records are included. Historical comparison percentages above are summarized from previously documented private source analysis, not derived from the synthetic examples.
